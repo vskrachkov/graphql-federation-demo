@@ -38,7 +38,16 @@ Rover is expected at `~/.rover/bin/rover`.
 ./gradlew test
 ```
 
-## Run the subgraphs
+## Start everything
+
+```bash
+./scripts/start.sh
+```
+
+This starts both subgraphs in the background, composes the supergraph, and starts Apollo Router.
+Logs and pid files are written under `.run/`.
+
+## Run the subgraphs manually
 
 In terminal 1:
 
@@ -52,13 +61,13 @@ In terminal 2:
 ./gradlew :post-service:run
 ```
 
-## Compose the supergraph
+## Compose the supergraph manually
 
 ```bash
 APOLLO_ELV2_LICENSE=accept ~/.rover/bin/rover supergraph compose --config router/supergraph.yaml > router/supergraph.graphql
 ```
 
-## Run Apollo Router
+## Run Apollo Router manually
 
 In terminal 3:
 
@@ -70,6 +79,14 @@ In terminal 3:
 
 ```bash
 ./scripts/smoke-test.sh
+```
+
+This script starts the subgraphs and router, runs the federated query check, and then stops everything automatically.
+
+## Stop background services
+
+```bash
+./scripts/stop.sh
 ```
 
 ## Example queries

@@ -42,7 +42,13 @@ Compile services individually:
 ./gradlew :user-service:compileKotlin :post-service:compileKotlin
 ```
 
-Run services:
+Start everything:
+
+```bash
+./scripts/start.sh
+```
+
+Run services manually:
 
 ```bash
 ./gradlew :user-service:run
@@ -55,7 +61,7 @@ Compose supergraph:
 APOLLO_ELV2_LICENSE=accept ~/.rover/bin/rover supergraph compose --config router/supergraph.yaml > router/supergraph.graphql
 ```
 
-Run router:
+Run router manually:
 
 ```bash
 ./router/router -s router/supergraph.graphql -c router/router.yaml
@@ -65,6 +71,14 @@ Smoke test:
 
 ```bash
 ./scripts/smoke-test.sh
+```
+
+The smoke test is self-contained and should use `scripts/start.sh` and `scripts/stop.sh`.
+
+Stop background services:
+
+```bash
+./scripts/stop.sh
 ```
 
 ## Ports
