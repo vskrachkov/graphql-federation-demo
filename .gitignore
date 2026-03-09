@@ -1,0 +1,12 @@
+.gradle/
+build/
+**/build/
+.idea/
+.gradle-dist/
+.kotl*/
+.run/
+.tmp-src/
+*.log
+.router/
+router/router
+.DS_Store

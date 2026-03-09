@@ -1,0 +1,45 @@
+package demo.federation.post
+
+import com.expediagroup.graphql.generator.federation.FederatedSchemaGeneratorHooks
+import com.expediagroup.graphql.server.ktor.GraphQL
+import com.expediagroup.graphql.server.ktor.graphQLGetRoute
+import com.expediagroup.graphql.server.ktor.graphQLPostRoute
+import com.expediagroup.graphql.server.ktor.graphQLSDLRoute
+import com.expediagroup.graphql.server.ktor.graphiQLRoute
+import io.ktor.server.application.Application
+import io.ktor.server.application.install
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.netty.Netty
+import io.ktor.server.plugins.calllogging.CallLogging
+import io.ktor.server.routing.routing
+
+private const val DEFAULT_PORT = 8082
+
+fun main() {
+    embeddedServer(Netty, port = DEFAULT_PORT, module = Application::postServiceModule)
+        .start(wait = true)
+}
+
+fun Application.postServiceModule() {
+    val repository = PostRepository()
+    val query = PostQuery(repository)
+
+    install(CallLogging)
+    install(GraphQL) {
+        schema {
+            packages = listOf("demo.federation.post")
+            queries = listOf(query)
+            hooks = FederatedSchemaGeneratorHooks(emptyList())
+            federation {
+                enabled = true
+            }
+        }
+    }
+
+    routing {
+        graphQLGetRoute()
+        graphQLPostRoute()
+        graphQLSDLRoute()
+        graphiQLRoute()
+    }
+}
