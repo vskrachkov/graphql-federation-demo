@@ -1,11 +1,9 @@
-package demo.federation.user
+package demo.federation.post.shared
 
 import com.expediagroup.graphql.generator.federation.directives.FieldSet
 import com.expediagroup.graphql.generator.federation.directives.KeyDirective
 
-@KeyDirective(FieldSet("id"))
+@KeyDirective(fields = FieldSet("id"), resolvable = false)
 data class User(
     val id: String,
-    val name: String,
-    val username: String,
 )

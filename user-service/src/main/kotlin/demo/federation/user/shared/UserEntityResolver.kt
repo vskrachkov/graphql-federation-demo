@@ -1,4 +1,4 @@
-package demo.federation.user
+package demo.federation.user.shared
 
 import com.expediagroup.graphql.generator.federation.execution.FederatedTypeSuspendResolver
 import graphql.schema.DataFetchingEnvironment

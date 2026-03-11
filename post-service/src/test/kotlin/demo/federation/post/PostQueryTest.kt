@@ -4,6 +4,11 @@ import com.expediagroup.graphql.generator.SchemaGeneratorConfig
 import com.expediagroup.graphql.generator.TopLevelObject
 import com.expediagroup.graphql.generator.federation.FederatedSchemaGeneratorHooks
 import com.expediagroup.graphql.generator.toSchema
+import demo.federation.post.get_post_by_id.GetPostByIdQuery
+import demo.federation.post.list_posts.ListPostsQuery
+import demo.federation.post.shared.findAll
+import demo.federation.post.shared.findById
+import demo.federation.post.shared.postDb
 import graphql.GraphQL
 import kotlin.test.Test
 import kotlin.test.assertEquals

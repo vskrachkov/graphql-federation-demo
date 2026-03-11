@@ -1,4 +1,4 @@
-package demo.federation.post
+package demo.federation.post.shared
 
 import com.expediagroup.graphql.generator.annotations.GraphQLIgnore
 import com.expediagroup.graphql.generator.federation.directives.FieldSet

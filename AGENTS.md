@@ -98,6 +98,11 @@ Stop background services:
   - queries: `<Verb><Subject>Query`
   - mutations: `<Verb><Subject>Mutation`
   - prefer names like `ListPostsQuery` and `GetPostByIdQuery` over generic names like `PostQuery` or `PostsQuery`
+- Organize GraphQL code by operation:
+  - put each query or mutation in its own package
+  - keep operation-specific code near that operation
+  - put reused domain, federation, and db helpers in a `shared` package
+  - use `snake_case` package names for operation packages, e.g. `list_posts`, `get_post_by_id`
 
 ## When changing federation behavior
 

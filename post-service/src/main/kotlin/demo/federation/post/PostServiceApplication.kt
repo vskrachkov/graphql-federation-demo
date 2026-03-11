@@ -6,6 +6,11 @@ import com.expediagroup.graphql.server.ktor.graphQLGetRoute
 import com.expediagroup.graphql.server.ktor.graphQLPostRoute
 import com.expediagroup.graphql.server.ktor.graphQLSDLRoute
 import com.expediagroup.graphql.server.ktor.graphiQLRoute
+import demo.federation.post.get_post_by_id.GetPostByIdQuery
+import demo.federation.post.list_posts.ListPostsQuery
+import demo.federation.post.shared.findAll
+import demo.federation.post.shared.findById
+import demo.federation.post.shared.postDb
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer

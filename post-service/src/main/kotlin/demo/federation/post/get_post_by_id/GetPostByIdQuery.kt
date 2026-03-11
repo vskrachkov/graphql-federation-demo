@@ -1,14 +1,8 @@
-package demo.federation.post
+package demo.federation.post.get_post_by_id
 
 import com.expediagroup.graphql.generator.annotations.GraphQLName
 import com.expediagroup.graphql.server.operations.Query
-
-class ListPostsQuery(
-    private val findPosts: suspend () -> List<Post>,
-) : Query {
-    @GraphQLName("posts")
-    suspend fun invoke(): List<Post> = findPosts()
-}
+import demo.federation.post.shared.Post
 
 class GetPostByIdQuery(
     private val findPostById: suspend (String) -> Post?,

@@ -1,4 +1,4 @@
-package demo.federation.post
+package demo.federation.post.shared
 
 typealias PostDb = List<Post>
 

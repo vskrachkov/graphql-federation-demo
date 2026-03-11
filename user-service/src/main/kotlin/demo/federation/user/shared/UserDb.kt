@@ -1,4 +1,4 @@
-package demo.federation.user
+package demo.federation.user.shared
 
 typealias UserDb = List<User>
 

@@ -4,6 +4,12 @@ import com.expediagroup.graphql.generator.SchemaGeneratorConfig
 import com.expediagroup.graphql.generator.TopLevelObject
 import com.expediagroup.graphql.generator.federation.FederatedSchemaGeneratorHooks
 import com.expediagroup.graphql.generator.toSchema
+import demo.federation.user.get_user_by_id.GetUserByIdQuery
+import demo.federation.user.list_users.ListUsersQuery
+import demo.federation.user.shared.UserEntityResolver
+import demo.federation.user.shared.findAll
+import demo.federation.user.shared.findById
+import demo.federation.user.shared.userDb
 import graphql.GraphQL
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
