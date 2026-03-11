@@ -6,8 +6,8 @@ import demo.federation.user.shared.UserEntityResolver
 import demo.federation.user.shared.findAll
 import demo.federation.user.shared.findById
 import demo.federation.user.shared.userDb
-import demo.federation.user.support.executeData
-import demo.federation.user.support.testGraphQL
+import demo.federation.testsupport.executeData
+import demo.federation.testsupport.testGraphQL
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals

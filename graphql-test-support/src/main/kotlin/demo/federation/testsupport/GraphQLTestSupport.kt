@@ -1,8 +1,9 @@
-package demo.federation.post.support
+package demo.federation.testsupport
 
 import com.expediagroup.graphql.generator.SchemaGeneratorConfig
 import com.expediagroup.graphql.generator.TopLevelObject
 import com.expediagroup.graphql.generator.federation.FederatedSchemaGeneratorHooks
+import com.expediagroup.graphql.generator.federation.execution.FederatedTypeSuspendResolver
 import com.expediagroup.graphql.generator.toSchema
 import com.expediagroup.graphql.server.operations.Query
 import com.fasterxml.jackson.core.type.TypeReference
@@ -13,12 +14,13 @@ import kotlin.test.assertEquals
 fun testGraphQL(
     supportedPackage: String,
     vararg queries: Query,
+    federatedTypeResolvers: List<FederatedTypeSuspendResolver<*>> = emptyList(),
 ): GraphQL =
     GraphQL.newGraphQL(
         toSchema(
             config = SchemaGeneratorConfig(
                 supportedPackages = listOf(supportedPackage),
-                hooks = FederatedSchemaGeneratorHooks(emptyList()),
+                hooks = FederatedSchemaGeneratorHooks(federatedTypeResolvers),
             ),
             queries = queries.map(::TopLevelObject),
         ),

@@ -5,8 +5,8 @@ import demo.federation.post.list_posts.ListPostsQuery
 import demo.federation.post.shared.findAll
 import demo.federation.post.shared.findById
 import demo.federation.post.shared.postDb
-import demo.federation.post.support.executeData
-import demo.federation.post.support.testGraphQL
+import demo.federation.testsupport.executeData
+import demo.federation.testsupport.testGraphQL
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
