@@ -21,16 +21,16 @@ fun main() {
 }
 
 fun Application.userServiceModule() {
-    val repository = UserRepository()
-    val entityResolver = UserEntityResolver(repository)
+    val db = userDb()
+    val entityResolver = UserEntityResolver(db::findById)
 
     install(CallLogging)
     install(GraphQL) {
         schema {
             packages = listOf("demo.federation.user")
             queries = listOf(
-                UsersQuery(repository::findAll),
-                UserQuery(repository::findById),
+                UsersQuery(db::findAll),
+                UserQuery(db::findById),
             )
             hooks = FederatedSchemaGeneratorHooks(listOf(entityResolver))
             federation {

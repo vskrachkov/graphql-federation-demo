@@ -12,8 +12,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class UserQueryTest {
-    private val repository = UserRepository()
-    private val entityResolver = UserEntityResolver(repository)
+    private val db = userDb()
+    private val entityResolver = UserEntityResolver(db::findById)
     private val graphQL = GraphQL.newGraphQL(
         toSchema(
             config = SchemaGeneratorConfig(
@@ -21,8 +21,8 @@ class UserQueryTest {
                 hooks = FederatedSchemaGeneratorHooks(listOf(entityResolver)),
             ),
             queries = listOf(
-                TopLevelObject(UsersQuery(repository::findAll)),
-                TopLevelObject(UserQuery(repository::findById)),
+                TopLevelObject(UsersQuery(db::findAll)),
+                TopLevelObject(UserQuery(db::findById)),
             ),
         ),
     ).build()

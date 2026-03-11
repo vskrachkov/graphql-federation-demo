@@ -21,15 +21,15 @@ fun main() {
 }
 
 fun Application.postServiceModule() {
-    val repository = PostRepository()
+    val db = postDb()
 
     install(CallLogging)
     install(GraphQL) {
         schema {
             packages = listOf("demo.federation.post")
             queries = listOf(
-                PostsQuery(repository::findAll),
-                PostQuery(repository::findById),
+                PostsQuery(db::findAll),
+                PostQuery(db::findById),
             )
             hooks = FederatedSchemaGeneratorHooks(emptyList())
             federation {

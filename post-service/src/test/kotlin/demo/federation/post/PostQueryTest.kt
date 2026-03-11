@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class PostQueryTest {
-    private val repository = PostRepository()
+    private val db = postDb()
     private val graphQL = GraphQL.newGraphQL(
         toSchema(
             config = SchemaGeneratorConfig(
@@ -18,8 +18,8 @@ class PostQueryTest {
                 hooks = FederatedSchemaGeneratorHooks(emptyList()),
             ),
             queries = listOf(
-                TopLevelObject(PostsQuery(repository::findAll)),
-                TopLevelObject(PostQuery(repository::findById)),
+                TopLevelObject(PostsQuery(db::findAll)),
+                TopLevelObject(PostQuery(db::findById)),
             ),
         ),
     ).build()
@@ -87,7 +87,7 @@ class PostQueryTest {
 
     @Test
     fun `post author maps to federated user reference`() {
-        val post = repository.findById("p2")!!
+        val post = db.findById("p2")!!
 
         assertEquals("u2", post.author().id)
     }
