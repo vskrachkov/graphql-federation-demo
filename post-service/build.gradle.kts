@@ -22,4 +22,5 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
+    testImplementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.20.0")
 }

@@ -5,6 +5,8 @@ import com.expediagroup.graphql.generator.TopLevelObject
 import com.expediagroup.graphql.generator.federation.FederatedSchemaGeneratorHooks
 import com.expediagroup.graphql.generator.toSchema
 import com.expediagroup.graphql.server.operations.Query
+import com.fasterxml.jackson.core.type.TypeReference
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import graphql.GraphQL
 import kotlin.test.assertEquals
 
@@ -22,18 +24,8 @@ fun testGraphQL(
         ),
     ).build()
 
-fun GraphQL.executeAndGetData(query: String): Map<String, Any?> {
+inline fun <reified T> GraphQL.executeData(query: String): T {
     val result = execute(query)
     assertEquals(emptyList(), result.errors)
-    return result.getData()
+    return jacksonObjectMapper().convertValue(result.getData(), object : TypeReference<T>() {})
 }
-
-@Suppress("UNCHECKED_CAST")
-fun Map<String, Any?>.objectField(name: String): Map<String, Any?> =
-    this[name] as Map<String, Any?>
-
-@Suppress("UNCHECKED_CAST")
-fun Map<String, Any?>.objectListField(name: String): List<Map<String, Any?>> =
-    this[name] as List<Map<String, Any?>>
-
-fun Map<String, Any?>.stringField(name: String): String = this[name] as String

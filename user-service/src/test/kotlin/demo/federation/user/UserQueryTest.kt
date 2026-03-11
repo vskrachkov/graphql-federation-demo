@@ -6,10 +6,7 @@ import demo.federation.user.shared.UserEntityResolver
 import demo.federation.user.shared.findAll
 import demo.federation.user.shared.findById
 import demo.federation.user.shared.userDb
-import demo.federation.user.support.executeAndGetData
-import demo.federation.user.support.objectField
-import demo.federation.user.support.objectListField
-import demo.federation.user.support.stringField
+import demo.federation.user.support.executeData
 import demo.federation.user.support.testGraphQL
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -29,28 +26,27 @@ class UserQueryTest {
 
     @Test
     fun `users query returns seeded users`() {
-        val users = graphQL.executeAndGetData(usersQuery())
-            .objectListField("users")
+        val response = graphQL.executeData<UsersData>(usersQuery())
 
-        assertEquals(3, users.size)
-        assertEquals("Ada Lovelace", users.first().stringField("name"))
+        assertEquals(3, response.users.size)
+        assertEquals("Ada Lovelace", response.users.first().name)
     }
 
     @Test
     fun `user query returns requested user`() {
-        val user = graphQL.executeAndGetData(userByIdQuery("u2"))
-            .objectField("user")
+        val response = graphQL.executeData<UserDataResponse>(userByIdQuery("u2"))
+        val user = response.user
 
-        assertEquals("u2", user.stringField("id"))
-        assertEquals("Grace Hopper", user.stringField("name"))
-        assertEquals("grace", user.stringField("username"))
+        assertEquals("u2", user?.id)
+        assertEquals("Grace Hopper", user?.name)
+        assertEquals("grace", user?.username)
     }
 
     @Test
     fun `user query returns null for unknown id`() {
-        val data = graphQL.executeAndGetData(userByIdQuery("missing"))
+        val response = graphQL.executeData<UserDataResponse>(userByIdQuery("missing"))
 
-        assertNull(data["user"])
+        assertNull(response.user)
     }
 
     @Test
@@ -64,6 +60,20 @@ class UserQueryTest {
         assertEquals("grace", user.username)
     }
 }
+
+private data class UsersData(
+    val users: List<UserView>,
+)
+
+private data class UserDataResponse(
+    val user: UserView?,
+)
+
+private data class UserView(
+    val id: String,
+    val name: String,
+    val username: String,
+)
 
 private fun usersQuery(): String =
     """
