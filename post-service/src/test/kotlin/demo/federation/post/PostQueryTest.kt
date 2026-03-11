@@ -18,8 +18,8 @@ class PostQueryTest {
                 hooks = FederatedSchemaGeneratorHooks(emptyList()),
             ),
             queries = listOf(
-                TopLevelObject(PostsQuery(db::findAll)),
-                TopLevelObject(PostQuery(db::findById)),
+                TopLevelObject(ListPostsQuery(db::findAll)),
+                TopLevelObject(GetPostByIdQuery(db::findById)),
             ),
         ),
     ).build()

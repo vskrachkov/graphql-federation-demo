@@ -21,8 +21,8 @@ class UserQueryTest {
                 hooks = FederatedSchemaGeneratorHooks(listOf(entityResolver)),
             ),
             queries = listOf(
-                TopLevelObject(UsersQuery(db::findAll)),
-                TopLevelObject(UserQuery(db::findById)),
+                TopLevelObject(ListUsersQuery(db::findAll)),
+                TopLevelObject(GetUserByIdQuery(db::findById)),
             ),
         ),
     ).build()

@@ -94,6 +94,10 @@ Stop background services:
 - `post-service` should only expose the federated `User` key it knows (`id`)
 - Keep Router assets in `router/`
 - Do not commit machine-specific temp files or process logs
+- Prefer explicit operation adapter names for GraphQL entrypoints:
+  - queries: `<Verb><Subject>Query`
+  - mutations: `<Verb><Subject>Mutation`
+  - prefer names like `ListPostsQuery` and `GetPostByIdQuery` over generic names like `PostQuery` or `PostsQuery`
 
 ## When changing federation behavior
 

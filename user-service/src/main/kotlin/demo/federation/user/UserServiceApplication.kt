@@ -29,8 +29,8 @@ fun Application.userServiceModule() {
         schema {
             packages = listOf("demo.federation.user")
             queries = listOf(
-                UsersQuery(db::findAll),
-                UserQuery(db::findById),
+                ListUsersQuery(db::findAll),
+                GetUserByIdQuery(db::findById),
             )
             hooks = FederatedSchemaGeneratorHooks(listOf(entityResolver))
             federation {
