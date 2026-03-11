@@ -1,16 +1,16 @@
 package demo.federation.user
 
-import com.expediagroup.graphql.generator.SchemaGeneratorConfig
-import com.expediagroup.graphql.generator.TopLevelObject
-import com.expediagroup.graphql.generator.federation.FederatedSchemaGeneratorHooks
-import com.expediagroup.graphql.generator.toSchema
 import demo.federation.user.get_user_by_id.GetUserByIdQuery
 import demo.federation.user.list_users.ListUsersQuery
 import demo.federation.user.shared.UserEntityResolver
 import demo.federation.user.shared.findAll
 import demo.federation.user.shared.findById
 import demo.federation.user.shared.userDb
-import graphql.GraphQL
+import demo.federation.user.support.executeAndGetData
+import demo.federation.user.support.objectField
+import demo.federation.user.support.objectListField
+import demo.federation.user.support.stringField
+import demo.federation.user.support.testGraphQL
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,69 +20,35 @@ import kotlin.test.assertNull
 class UserQueryTest {
     private val db = userDb()
     private val entityResolver = UserEntityResolver(db::findById)
-    private val graphQL = GraphQL.newGraphQL(
-        toSchema(
-            config = SchemaGeneratorConfig(
-                supportedPackages = listOf("demo.federation.user"),
-                hooks = FederatedSchemaGeneratorHooks(listOf(entityResolver)),
-            ),
-            queries = listOf(
-                TopLevelObject(ListUsersQuery(db::findAll)),
-                TopLevelObject(GetUserByIdQuery(db::findById)),
-            ),
-        ),
-    ).build()
+    private val graphQL = testGraphQL(
+        supportedPackage = "demo.federation.user",
+        ListUsersQuery(db::findAll),
+        GetUserByIdQuery(db::findById),
+        federatedTypeResolvers = listOf(entityResolver),
+    )
 
     @Test
     fun `users query returns seeded users`() {
-        val data = executeQuery(
-            """
-            query {
-              users {
-                id
-                name
-                username
-              }
-            }
-            """.trimIndent(),
-        )
+        val users = graphQL.executeAndGetData(usersQuery())
+            .objectListField("users")
 
-        val users = data["users"] as List<Map<String, Any?>>
         assertEquals(3, users.size)
-        assertEquals("Ada Lovelace", users.first()["name"])
+        assertEquals("Ada Lovelace", users.first().stringField("name"))
     }
 
     @Test
     fun `user query returns requested user`() {
-        val data = executeQuery(
-            """
-            query {
-              user(id: "u2") {
-                id
-                name
-                username
-              }
-            }
-            """.trimIndent(),
-        )
+        val user = graphQL.executeAndGetData(userByIdQuery("u2"))
+            .objectField("user")
 
-        val user = data["user"] as Map<String, Any?>
-        assertEquals("u2", user["id"])
-        assertEquals("Grace Hopper", user["name"])
-        assertEquals("grace", user["username"])
+        assertEquals("u2", user.stringField("id"))
+        assertEquals("Grace Hopper", user.stringField("name"))
+        assertEquals("grace", user.stringField("username"))
     }
 
     @Test
     fun `user query returns null for unknown id`() {
-        val data = executeQuery(
-            """
-            query {
-              user(id: "missing") {
-                id
-              }
-            }
-            """.trimIndent(),
-        )
+        val data = graphQL.executeAndGetData(userByIdQuery("missing"))
 
         assertNull(data["user"])
     }
@@ -97,10 +63,26 @@ class UserQueryTest {
         assertNotNull(user)
         assertEquals("grace", user.username)
     }
-
-    private fun executeQuery(query: String): Map<String, Any?> {
-        val result = graphQL.execute(query)
-        assertEquals(emptyList(), result.errors)
-        return result.getData()
-    }
 }
+
+private fun usersQuery(): String =
+    """
+    query {
+      users {
+        id
+        name
+        username
+      }
+    }
+    """.trimIndent()
+
+private fun userByIdQuery(id: String): String =
+    """
+    query {
+      user(id: "$id") {
+        id
+        name
+        username
+      }
+    }
+    """.trimIndent()
