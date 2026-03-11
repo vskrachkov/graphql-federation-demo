@@ -1,11 +1,20 @@
 package demo.federation.post
 
+import com.expediagroup.graphql.generator.annotations.GraphQLName
 import com.expediagroup.graphql.server.operations.Query
 
-class PostQuery(
-    private val postRepository: PostRepository,
-) : Query {
-    fun posts(): List<Post> = postRepository.findAll()
+fun postsQuery(
+    findPosts: suspend () -> List<Post>,
+): Query =
+    object : Query {
+        @GraphQLName("posts")
+        suspend fun invoke(): List<Post> = findPosts()
+    }
 
-    fun post(id: String): Post? = postRepository.findById(id)
-}
+fun postQuery(
+    findPostById: suspend (String) -> Post?,
+): Query =
+    object : Query {
+        @GraphQLName("post")
+        suspend fun invoke(id: String): Post? = findPostById(id)
+    }
