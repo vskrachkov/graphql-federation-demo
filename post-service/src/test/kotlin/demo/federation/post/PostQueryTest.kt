@@ -1,32 +1,88 @@
 package demo.federation.post
 
-import com.expediagroup.graphql.server.operations.Query
-import kotlinx.coroutines.runBlocking
-import kotlin.reflect.full.callSuspend
-import kotlin.reflect.full.memberFunctions
+import com.expediagroup.graphql.generator.SchemaGeneratorConfig
+import com.expediagroup.graphql.generator.TopLevelObject
+import com.expediagroup.graphql.generator.federation.FederatedSchemaGeneratorHooks
+import com.expediagroup.graphql.generator.toSchema
+import graphql.GraphQL
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class PostQueryTest {
     private val repository = PostRepository()
-    private val postsQuery = postsQuery(repository::findAll)
-    private val postQuery = postQuery(repository::findById)
+    private val graphQL = GraphQL.newGraphQL(
+        toSchema(
+            config = SchemaGeneratorConfig(
+                supportedPackages = listOf("demo.federation.post"),
+                hooks = FederatedSchemaGeneratorHooks(emptyList()),
+            ),
+            queries = listOf(
+                TopLevelObject(PostsQuery(repository::findAll)),
+                TopLevelObject(PostQuery(repository::findById)),
+            ),
+        ),
+    ).build()
 
     @Test
-    fun `posts query returns seeded posts`() = runBlocking {
-        val posts = postsQuery.invoke<List<Post>>()
+    fun `posts query returns seeded posts`() {
+        val data = executeQuery(
+            """
+            query {
+              posts {
+                id
+                title
+                body
+                author {
+                  id
+                }
+              }
+            }
+            """.trimIndent(),
+        )
 
+        val posts = data["posts"] as List<Map<String, Any?>>
         assertEquals(3, posts.size)
-        assertEquals("Apollo Federation in practice", posts.first().title)
+        assertEquals("Apollo Federation in practice", posts.first()["title"])
+        assertEquals("u1", (posts.first()["author"] as Map<String, Any?>)["id"])
     }
 
     @Test
-    fun `post query returns requested post`() = runBlocking {
-        val post = postQuery.invoke<Post?>("p2")
+    fun `post query returns requested post`() {
+        val data = executeQuery(
+            """
+            query {
+              post(id: "p2") {
+                id
+                title
+                body
+                author {
+                  id
+                }
+              }
+            }
+            """.trimIndent(),
+        )
 
-        assertNotNull(post)
-        assertEquals("Ktor + graphql-kotlin", post.title)
+        val post = data["post"] as Map<String, Any?>
+        assertEquals("p2", post["id"])
+        assertEquals("Ktor + graphql-kotlin", post["title"])
+        assertEquals("u2", (post["author"] as Map<String, Any?>)["id"])
+    }
+
+    @Test
+    fun `post query returns null for unknown id`() {
+        val data = executeQuery(
+            """
+            query {
+              post(id: "missing") {
+                id
+              }
+            }
+            """.trimIndent(),
+        )
+
+        assertNull(data["post"])
     }
 
     @Test
@@ -35,9 +91,10 @@ class PostQueryTest {
 
         assertEquals("u2", post.author().id)
     }
-}
 
-private suspend inline fun <reified T> Query.invoke(vararg args: Any?): T {
-    val invokeFunction = this::class.memberFunctions.single { it.name == "invoke" }
-    return invokeFunction.callSuspend(this, *args) as T
+    private fun executeQuery(query: String): Map<String, Any?> {
+        val result = graphQL.execute(query)
+        assertEquals(emptyList(), result.errors)
+        return result.getData()
+    }
 }

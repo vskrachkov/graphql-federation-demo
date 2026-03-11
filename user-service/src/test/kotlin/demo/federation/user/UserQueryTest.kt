@@ -1,33 +1,84 @@
 package demo.federation.user
 
-import com.expediagroup.graphql.server.operations.Query
+import com.expediagroup.graphql.generator.SchemaGeneratorConfig
+import com.expediagroup.graphql.generator.TopLevelObject
+import com.expediagroup.graphql.generator.federation.FederatedSchemaGeneratorHooks
+import com.expediagroup.graphql.generator.toSchema
+import graphql.GraphQL
 import kotlinx.coroutines.runBlocking
-import kotlin.reflect.full.callSuspend
-import kotlin.reflect.full.memberFunctions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class UserQueryTest {
     private val repository = UserRepository()
-    private val usersQuery = usersQuery(repository::findAll)
-    private val userQuery = userQuery(repository::findById)
     private val entityResolver = UserEntityResolver(repository)
+    private val graphQL = GraphQL.newGraphQL(
+        toSchema(
+            config = SchemaGeneratorConfig(
+                supportedPackages = listOf("demo.federation.user"),
+                hooks = FederatedSchemaGeneratorHooks(listOf(entityResolver)),
+            ),
+            queries = listOf(
+                TopLevelObject(UsersQuery(repository::findAll)),
+                TopLevelObject(UserQuery(repository::findById)),
+            ),
+        ),
+    ).build()
 
     @Test
-    fun `users query returns seeded users`() = runBlocking {
-        val users = usersQuery.invoke<List<User>>()
+    fun `users query returns seeded users`() {
+        val data = executeQuery(
+            """
+            query {
+              users {
+                id
+                name
+                username
+              }
+            }
+            """.trimIndent(),
+        )
 
+        val users = data["users"] as List<Map<String, Any?>>
         assertEquals(3, users.size)
-        assertEquals("Ada Lovelace", users.first().name)
+        assertEquals("Ada Lovelace", users.first()["name"])
     }
 
     @Test
-    fun `user query returns requested user`() = runBlocking {
-        val user = userQuery.invoke<User?>("u2")
+    fun `user query returns requested user`() {
+        val data = executeQuery(
+            """
+            query {
+              user(id: "u2") {
+                id
+                name
+                username
+              }
+            }
+            """.trimIndent(),
+        )
 
-        assertNotNull(user)
-        assertEquals("grace", user.username)
+        val user = data["user"] as Map<String, Any?>
+        assertEquals("u2", user["id"])
+        assertEquals("Grace Hopper", user["name"])
+        assertEquals("grace", user["username"])
+    }
+
+    @Test
+    fun `user query returns null for unknown id`() {
+        val data = executeQuery(
+            """
+            query {
+              user(id: "missing") {
+                id
+              }
+            }
+            """.trimIndent(),
+        )
+
+        assertNull(data["user"])
     }
 
     @Test
@@ -40,9 +91,10 @@ class UserQueryTest {
         assertNotNull(user)
         assertEquals("grace", user.username)
     }
-}
 
-private suspend inline fun <reified T> Query.invoke(vararg args: Any?): T {
-    val invokeFunction = this::class.memberFunctions.single { it.name == "invoke" }
-    return invokeFunction.callSuspend(this, *args) as T
+    private fun executeQuery(query: String): Map<String, Any?> {
+        val result = graphQL.execute(query)
+        assertEquals(emptyList(), result.errors)
+        return result.getData()
+    }
 }

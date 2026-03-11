@@ -28,8 +28,8 @@ fun Application.postServiceModule() {
         schema {
             packages = listOf("demo.federation.post")
             queries = listOf(
-                postsQuery(repository::findAll),
-                postQuery(repository::findById),
+                PostsQuery(repository::findAll),
+                PostQuery(repository::findById),
             )
             hooks = FederatedSchemaGeneratorHooks(emptyList())
             federation {
